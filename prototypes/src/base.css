@@ -1,0 +1,61 @@
+@font-face { font-family: Yekan; font-weight: 300; src: url("../../vendor/fonts/IRANYekanXFaNum-Light.ttf"); }
+@font-face { font-family: Yekan; font-weight: 400; src: url("../../vendor/fonts/IRANYekanXFaNum-Regular.ttf"); }
+@font-face { font-family: Yekan; font-weight: 500; src: url("../../vendor/fonts/IRANYekanXFaNum-Medium.ttf"); }
+@font-face { font-family: Yekan; font-weight: 600; src: url("../../vendor/fonts/IRANYekanXFaNum-DemiBold.ttf"); }
+@font-face { font-family: Yekan; font-weight: 700; src: url("../../vendor/fonts/IRANYekanXFaNum-Bold.ttf"); }
+@font-face { font-family: Yekan; font-weight: 800; src: url("../../vendor/fonts/IRANYekanXFaNum-ExtraBold.ttf"); }
+@font-face { font-family: Yekan; font-weight: 900; src: url("../../vendor/fonts/IRANYekanXFaNum-Black.ttf"); }
+@font-face { font-family: Morabba; font-weight: 900; src: url("../../vendor/fonts/Morabba-Black.ttf"); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: #d9d6de; }
+body {
+  font-family: Yekan, system-ui, sans-serif;
+  color: #1a1a1a;
+  display: flex; justify-content: center;
+  min-height: 100vh;
+}
+/* phone viewport: 390 wide like an iPhone 14/15 */
+.phone {
+  width: 390px; min-height: 844px;
+  position: relative; overflow: hidden;
+  direction: rtl;
+}
+@media (min-width: 500px) {
+  body { padding: 24px 0; }
+  .phone { border-radius: 44px; box-shadow: 0 30px 80px rgba(40, 10, 70, .25), 0 0 0 10px #111, 0 0 0 11px #333; }
+}
+body.shot { padding: 0; background: transparent; justify-content: flex-start; }
+body.shot .phone { border-radius: 0; box-shadow: none; }
+
+img { display: block; }
+button { font: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
+[data-action] { cursor: pointer; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
+[data-action]:active { transform: scale(.97); }
+
+.statusbar {
+  height: 47px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 30px 0 34px; font: 600 15px/1 -apple-system, system-ui, sans-serif;
+  direction: ltr; position: relative; z-index: 5;
+}
+.statusbar .dots { display: flex; gap: 5px; align-items: center; }
+.statusbar .dots i { display: block; width: 17px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; opacity: .9; }
+.statusbar .dots b { display: block; width: 16px; height: 10px; background: currentColor; border-radius: 2px; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+
+.carousel-track {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track > * { scroll-snap-align: center; flex: none; }
+
+.enamad { display: flex; justify-content: center; padding: 8px 0 40px; }
+.enamad img { width: 72px; height: 72px; object-fit: contain; }
+
+#__toast {
+  position: fixed; left: 50%; bottom: 40px; transform: translate(-50%, 20px);
+  background: rgba(20, 8, 32, .92); color: #fff; font: 500 12px/1.4 Yekan, sans-serif;
+  padding: 10px 16px; border-radius: 12px; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; direction: ltr; z-index: 99;
+}
+#__toast.show { opacity: 1; transform: translate(-50%, 0); }

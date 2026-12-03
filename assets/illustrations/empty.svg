@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<defs>
+<radialGradient id="ground" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A0B45" stop-opacity=".28"/><stop offset="1" stop-color="#2A0B45" stop-opacity="0"/></radialGradient>
+<linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCCBEF"/><stop offset="1" stop-color="#B79AD9"/></linearGradient><linearGradient id="bi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E5BA8"/><stop offset="1" stop-color="#A487C9"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE6F8"/><stop offset="1" stop-color="#CDB7E6"/></linearGradient><linearGradient id="fr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5D8F3"/><stop offset="1" stop-color="#BEA3DD"/></linearGradient>
+</defs>
+<ellipse cx="120" cy="204" rx="84" ry="14" fill="url(#ground)"/>
+<path d="M62 120L84 98H156L178 120z" fill="url(#bi)"/>
+<path d="M62 120L84 98L56 80L32 104z" fill="url(#fl)" stroke="#CDB7E6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M178 120L156 98L184 80L208 104z" fill="url(#fr)" stroke="#BEA3DD" stroke-width="2" stroke-linejoin="round"/>
+<rect x="62" y="120" width="116" height="74" rx="10" fill="url(#bf)"/>
+<path d="M62 120h116v8H62z" fill="#8E6BB8" opacity=".25"/>
+<rect x="104" y="140" width="32" height="8" rx="4" fill="#FFFFFF" opacity=".55"/>
+<path d="M72 132v40" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>
+<path d="M100 70v-14M120 62v-20M140 70v-14" stroke="#CDB7E6" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/>
+<path d="M120 18Q120 28 130 28Q120 28 120 38Q120 28 110 28Q120 28 120 18z" fill="#D9A2FA"/><path d="M76 41Q76 48 83 48Q76 48 76 55Q76 48 69 48Q76 48 76 41z" fill="#E5D8F3"/><path d="M170 44Q170 52 178 52Q170 52 170 60Q170 52 162 52Q170 52 170 44z" fill="#CDB7E6"/><path d="M210 144Q210 150 216 150Q210 150 210 156Q210 150 204 150Q210 150 210 144z" fill="#D9A2FA"/><path d="M30 144Q30 150 36 150Q30 150 30 156Q30 150 24 150Q30 150 30 144z" fill="#E5D8F3"/>
+</svg>

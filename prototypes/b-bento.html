@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype B — Bento</title>
+<link rel="stylesheet" href="src/base.css">
+<style>
+  .phone { background: #FBFAF7; }
+  .statusbar { color: #111; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; }
+  .logo { height: 28px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: #EEE6F7; display: grid; place-items: center; color: #6E1FB0; }
+  .avatar svg { width: 20px; height: 20px; }
+  .top .r { display: flex; gap: 8px; align-items: center; }
+  .chip { height: 38px; padding: 0 12px; border-radius: 19px; background: #fff; border: 1px solid #EDE8F1; display: flex; gap: 6px; align-items: center; font: 600 12px Yekan; color: #3B2A4B; }
+  .chip svg { width: 16px; height: 16px; color: #C99A1E; }
+
+  .title { padding: 22px 20px 4px; }
+  .title small { font: 500 12px Yekan; color: #8D8496; }
+  .title h1 { font: 900 30px/1.25 Morabba, Yekan; color: #1C1226; margin-top: 4px; }
+  .title h1 span { color: #8827BE; }
+
+  .seg { display: flex; gap: 6px; padding: 14px 20px 0; }
+  .seg button { height: 34px; padding: 0 14px; border-radius: 17px; font: 600 12px Yekan; color: #5C5266; background: #F1EDF4; }
+  .seg button.on { background: #1C1226; color: #fff; }
+
+  /* ---------- bento ---------- */
+  .bento { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 96px; gap: 10px; padding: 18px 16px 0; }
+  .tile { border-radius: 24px; position: relative; overflow: hidden; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; background: var(--bg); color: #fff; }
+  .tile .ic { width: 44px; height: 44px; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 14px -4px rgba(0,0,0,.35); }
+  .tile .ic img { width: 100%; height: 100%; }
+  .tile b { font: 800 15px/1.2 Yekan; }
+  .tile small { font: 400 11px/1.4 Yekan; opacity: .85; display: block; margin-top: 2px; }
+  .tile .arrow { position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; }
+  .tile .arrow svg { width: 16px; height: 16px; }
+  .tile.big { grid-row: span 2; }
+  .tile.big .ic { width: 64px; height: 64px; border-radius: 20px; }
+  .tile.big b { font-size: 20px; }
+  .tile.big .wm { position: absolute; left: -30px; bottom: -34px; width: 160px; height: 160px; opacity: .18; transform: rotate(-12deg); }
+  .tile.wide { grid-column: span 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+  .tile .badge { position: absolute; top: 14px; left: 50px; padding: 4px 9px; border-radius: 999px; font: 700 10px/1 Yekan; color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+  .tile.big .badge { left: 50px; top: 19px; }
+  .tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.22), transparent 45%); pointer-events: none; }
+  .tile.light { background: #fff; color: #1C1226; border: 1px solid #EFEAF3; }
+  .tile.light .arrow { background: #F4EEF9; color: #8827BE; }
+
+  .mini { display: flex; gap: 8px; padding: 10px 16px 0; overflow-x: auto; scrollbar-width: none; }
+  .mini::-webkit-scrollbar { display: none; }
+    .mini .m { flex: none; width: 82px; background: #fff; border: 1px solid #EFEAF3; border-radius: 18px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 600 11px Yekan; color: #3B2A4B; }
+  .mini .m { position: relative; }
+  .mini .mb { position: absolute; top: 6px; left: 6px; padding: 3px 6px; border-radius: 999px; font: 700 9px/1 Yekan; color: #fff; }
+  .mini .m img { width: 38px; height: 38px; border-radius: 12px; }
+
+  /* ---------- deck carousel ---------- */
+  .sec-h { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; margin: 28px 0 12px; }
+  .sec-h h2 { font: 900 18px Morabba, Yekan; color: #1C1226; }
+  .sec-h .count { font: 600 12px Yekan; color: #8D8496; direction: ltr; }
+  .carousel-track { gap: 12px; padding: 0 16px; scroll-padding: 0 16px; }
+  .slide { width: 300px; aspect-ratio: 1969 / 799; border-radius: 22px; overflow: hidden; position: relative; background: #eee; }
+  .slide img { width: 100%; height: 100%; object-fit: cover; }
+  .progress { display: flex; gap: 4px; padding: 12px 20px 0; }
+  .progress i { flex: 1; height: 3px; border-radius: 2px; background: #ECE6F1; overflow: hidden; position: relative; }
+  .progress i.on::after { content: ""; position: absolute; inset: 0; background: #1C1226; }
+
+  .hero-banner { margin: 18px 16px 0; border-radius: 22px; overflow: hidden; aspect-ratio: 378 / 120; }
+  .hero-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- services list ---------- */
+  .list { margin: 0 16px; background: #fff; border-radius: 24px; border: 1px solid #EFEAF3; padding: 6px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 18px; }
+  .row + .row { border-top: 1px dashed #EFEAF3; }
+  .row .art { width: 64px; height: 64px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; flex: none; }
+  .row .art img { width: 60px; height: 60px; object-fit: contain; }
+  .row.baked .art { background: none; overflow: hidden; }
+  .row.baked .art img { width: 64px; height: 64px; object-fit: cover; object-position: top; }
+  .row b { font: 800 14px Yekan; color: #1C1226; display: block; }
+  .row small { font: 400 12px Yekan; color: #8D8496; }
+  .row .go { margin-right: auto; width: 34px; height: 34px; border-radius: 12px; background: #F6F2F9; display: grid; place-items: center; color: #1C1226; }
+  .row .go svg { width: 16px; height: 16px; }
+
+  .club {
+    margin: 24px 16px 0; border-radius: 26px; padding: 18px; color: #fff; position: relative; overflow: hidden;
+    background: #1C1226; display: flex; gap: 12px; align-items: center;
+  }
+  .club::before { content: ""; position: absolute; width: 220px; height: 220px; left: -60px; top: -90px; border-radius: 50%; background: radial-gradient(#8827BE, transparent 70%); opacity: .8; }
+  .club > * { position: relative; }
+  .club img { width: 70px; height: 70px; }
+  .club b { font: 900 17px Morabba, Yekan; display: block; }
+  .club small { font: 400 12px/1.6 Yekan; opacity: .7; }
+  .club button { margin-right: auto; background: #fff; color: #1C1226; height: 38px; padding: 0 14px; border-radius: 13px; font: 700 12px Yekan; }
+</style>
+</head>
+<body>
+<div class="phone" id="root">
+  <div class="statusbar"><span>9:41</span><span class="dots"><b></b><i></i></span></div>
+  <div class="top">
+    <img class="logo" src="../vendor/images/madarLogo.png" alt="مادر">
+    <div class="r">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 8.8l6.1-.7z"/></svg>۱٬۲۵۰ امتیاز</span>
+      <span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M10 17h10"/></svg></span>
+    </div>
+  </div>
+
+  <div class="title">
+    <small id="greet"></small>
+    <h1>امروز چی <span>لازم</span> داری؟</h1>
+  </div>
+  <div class="seg"><button class="on">همه خدمات</button><button>باشگاه مشتریان</button><button>حامی کارت</button></div>
+
+  <main id="sections"></main>
+
+  <section class="club">
+    <img src="../assets/illustrations/club-badge.svg" alt="">
+    <div><b>باشگاه مشتریان مادر</b><small>با هر خرید امتیاز جمع کن</small></div>
+    <button>ورود</button>
+  </section>
+
+  <div class="enamad" style="margin-top:22px"><img src="https://trustseal.enamad.ir/logo.aspx?id=521883&Code=ZuAwbEpNRfe7n91oE8A2rJJNCS4ZSen9" alt="" onerror="this.style.visibility='hidden'"></div>
+</div>
+
+<script src="src/data.js"></script>
+<script src="src/common.js"></script>
+<script>
+  const P = window.Proto;
+  document.getElementById("greet").textContent = P.greeting() + "، خوش اومدی";
+
+  const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>`;
+  const chevron = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>`;
+  const GRAD = {
+    market: "linear-gradient(150deg,#FF9A3D,#F2600C)",
+    food: "linear-gradient(150deg,#E07158,#B4432E)",
+    estekhdam: "linear-gradient(150deg,#B66BF2,#7A2DC4)",
+    tala: "linear-gradient(150deg,#F0C64E,#C9921A)",
+    news: "linear-gradient(150deg,#FF7B8E,#D93A55)",
+    club: "linear-gradient(150deg,#A752E6,#5B1592)",
+    hamicard: "linear-gradient(150deg,#3CCB9B,#16936B)",
+    wallet: "linear-gradient(150deg,#7E84FF,#4B4FD8)",
+  };
+  const bg = (it) => GRAD[P.meta(it).concept] || "linear-gradient(150deg,#A752E6,#5B1592)";
+
+  const R = {
+    // Bento: first app is the hero tile (it is the one the panel marks first),
+    // next two stack beside it, then any remaining apps go into a compact 4-col strip.
+    IconGrid(s) {
+      const [first, ...rest] = s.items;
+      const side = rest.slice(0, 2);
+      const tail = rest.slice(2);
+      const sub = (it) => P.meta(it).sub || "";
+      const badge = (it) => it.badge ? `<span class="badge" style="background:${it.badge.bgColor}">${it.badge.name}</span>` : "";
+      let html = `<section class="bento">
+        <div class="tile big" ${P.action(first)} style="--bg:${bg(first)}">
+          <span class="arrow">${arrow}</span>
+          ${P.img(P.appIcon(first), first, 'class="wm"')}
+          <div class="ic">${P.img(P.appIcon(first), first)}</div>
+          <div><b>${first.name}</b><small>${sub(first)}</small></div>
+          ${badge(first)}
+        </div>
+        ${side.map((it) => `<div class="tile" ${P.action(it)} style="--bg:${bg(it)}">
+          <div class="ic">${P.img(P.appIcon(it), it)}</div>
+          <div><b>${it.name}</b></div>${badge(it)}
+        </div>`).join("")}
+      </section>`;
+      if (tail.length) {
+        html += `<section class="mini">${tail.map((it) => `<div class="m" ${P.action(it)}>${it.badge ? `<span class="mb" style="background:${it.badge.bgColor}">${it.badge.name}</span>` : ""}${P.img(P.appIcon(it), it)}<span>${it.name}</span></div>`).join("")}</section>`;
+      }
+      return html;
+    },
+    Carousel(s) {
+      return `<div class="sec-h"><h2>پیشنهادهای امروز</h2><span class="count"><b class="cur">1</b> / ${s.items.length}</span></div>
+      <section class="carousel">
+        <div class="carousel-track">${s.items.map((it) =>
+          `<div class="slide" ${P.action(it)}><img src="${P.apiImage(it)}" alt=""></div>`).join("")}</div>
+        <div class="progress dots">${s.items.map(() => "<i></i>").join("")}</div>
+      </section>`;
+    },
+    HeroBanner(s) {
+      const it = s.items[0];
+      return `<div class="hero-banner" ${P.action(it)}><img src="${P.apiImage(it)}" alt=""></div>`;
+    },
+    ServiceGrid(s) {
+      return `<div class="sec-h"><h2>${s.title || "خدمات"}</h2></div>
+      <section class="list">${s.items.map((it) => {
+        const art = P.serviceArt(it);
+        const m = P.meta(it);
+        return `<div class="row ${art.baked ? "baked" : ""}" ${P.action(it)} style="--soft:${m.soft || "#F4EEF9"}">
+          <div class="art">${P.img(art.src, it)}</div>
+          <div><b>${it.name}</b><small>${m.sub || ""}</small></div>
+          <span class="go">${chevron}</span>
+        </div>`;
+      }).join("")}</section>`;
+    },
+  };
+
+  const main = document.getElementById("sections");
+  main.innerHTML = P.sections().map((s) => (R[s.type] ? R[s.type](s) : "")).join("");
+  main.querySelectorAll(".carousel").forEach((c) => {
+    const track = c.querySelector(".carousel-track");
+    const cur = c.previousElementSibling?.querySelector(".cur");
+    P.carousel(track, c.querySelector(".dots"));
+    track.addEventListener("scroll", () => { if (cur) cur.textContent = +track.style.getPropertyValue("--active") + 1; }, { passive: true });
+  });
+  P.bindActions(document.getElementById("root"));
+</script>
+</body>
+</html>

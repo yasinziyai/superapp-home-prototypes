@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype C — Midnight</title>
+<link rel="stylesheet" href="src/base.css">
+<style>
+  .phone {
+    background:
+      radial-gradient(80% 40% at 85% 0%, rgba(168, 70, 240, .45), transparent 70%),
+      radial-gradient(70% 30% at 0% 22%, rgba(255, 122, 26, .16), transparent 70%),
+      #120A1C;
+    color: #F4EEFA; padding-bottom: 96px;
+  }
+  .statusbar { color: #fff; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .who .av { width: 42px; height: 42px; border-radius: 50%; padding: 2px; background: conic-gradient(from 200deg, #FF9A3D, #C25BFF, #6F7BFF, #FF9A3D); }
+  .who .av img { width: 100%; height: 100%; border-radius: 50%; background: #1E1230; padding: 5px; }
+  .who small { font: 400 11px Yekan; color: #A898B8; display: block; }
+  .who b { font: 700 15px Yekan; }
+  .ib { width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); display: grid; place-items: center; position: relative; }
+  .ib svg { width: 20px; height: 20px; }
+  .ib .ping { position: absolute; top: 10px; left: 11px; width: 7px; height: 7px; border-radius: 50%; background: #FF7A1A; box-shadow: 0 0 0 2px #1A1027; }
+
+  /* wallet / points strip */
+  .strip { margin: 18px 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { border-radius: 20px; padding: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); display: flex; align-items: center; gap: 10px; }
+  .stat img { width: 36px; height: 36px; border-radius: 11px; }
+  .stat small { font: 400 11px Yekan; color: #A898B8; display: block; }
+  .stat b { font: 800 15px Yekan; }
+
+  /* apps: orbit row */
+  .sec-h { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; margin: 26px 0 14px; }
+  .sec-h h2 { font: 800 15px Yekan; }
+  .sec-h a { font: 500 12px Yekan; color: #C79BFF; }
+  .apps { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .apps::-webkit-scrollbar { display: none; }
+  .app {
+    flex: none; width: 108px; border-radius: 26px; padding: 14px 10px 12px; position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.08);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; overflow: hidden;
+  }
+  .app::before { content: ""; position: absolute; width: 90px; height: 90px; top: -10px; border-radius: 50%; background: var(--tint); filter: blur(30px); opacity: .55; }
+  .app img { width: 64px; height: 64px; border-radius: 20px; position: relative; box-shadow: 0 12px 24px -8px rgba(0,0,0,.6); }
+  .app b { font: 700 13px Yekan; position: relative; }
+  .app small { font: 400 10px Yekan; color: #A898B8; position: relative; margin-top: -6px; }
+  .app .badge { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 7px; border-radius: 999px; font: 700 9px/1 Yekan; color: #fff; }
+
+  /* carousel: stacked deck */
+  .deck { margin-top: 26px; position: relative; }
+  .carousel-track { gap: 0; padding: 0 30px; scroll-padding: 0 30px; }
+  .slide {
+    width: 330px; aspect-ratio: 1969 / 799; border-radius: 24px; overflow: hidden; position: relative;
+    transform: scale(.86) translateX(-20px); opacity: .45; transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .4s;
+    margin-left: -24px;
+  }
+  .slide.active { transform: none; opacity: 1; z-index: 2; box-shadow: 0 24px 50px -16px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); }
+  .slide img { width: 100%; height: 100%; object-fit: cover; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.2); transition: all .3s; }
+  .dots i.on { background: #fff; box-shadow: 0 0 10px #C25BFF; }
+
+  .hero-banner { margin: 18px 16px 0; border-radius: 24px; overflow: hidden; aspect-ratio: 378 / 120; border: 1px solid rgba(255,255,255,.08); }
+  .hero-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* services: tall cards */
+  .svcs { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .svcs::-webkit-scrollbar { display: none; }
+  .svc {
+    flex: none; width: 150px; height: 196px; border-radius: 26px; position: relative; overflow: hidden; padding: 14px;
+    background: linear-gradient(170deg, var(--c1), var(--c2));
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .svc::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 50% at 50% 30%, rgba(255,255,255,.28), transparent 70%); }
+  .svc img { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 118px; height: 118px; filter: drop-shadow(0 16px 18px rgba(0,0,0,.35)); }
+  .svc b { font: 800 15px Yekan; position: relative; color: #fff; }
+  .svc small { font: 400 11px Yekan; position: relative; color: rgba(255,255,255,.78); }
+  .svc .go { position: absolute; left: 12px; bottom: 14px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; color: #fff; }
+  .svc .go svg { width: 15px; height: 15px; }
+  .svc.baked { padding: 0; background: none; }
+  .svc.baked::before { display: none; }
+  .svc.baked img { position: static; transform: none; width: 100%; height: 100%; object-fit: cover; filter: none; }
+
+  /* floating bottom bar (replaces the top "مادر / باشگاه" tabs) */
+  .bar {
+    position: absolute; left: 16px; right: 16px; bottom: 20px; height: 64px; border-radius: 24px; z-index: 10;
+    background: rgba(30, 18, 46, .78); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.1);
+    display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px;
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,.6);
+  }
+  .bar button { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 10px Yekan; color: #8E7FA0; }
+  .bar button svg { width: 22px; height: 22px; }
+  .bar button.on { color: #fff; }
+  .bar button.on svg { filter: drop-shadow(0 0 8px #C25BFF); color: #D9A8FF; }
+
+  .enamad img { filter: invert(1) hue-rotate(180deg) brightness(.9); }
+</style>
+</head>
+<body>
+<div class="phone" id="root">
+  <div class="statusbar"><span>9:41</span><span class="dots"><b></b><i></i></span></div>
+  <div class="top">
+    <div class="who">
+      <span class="av"><img src="../vendor/images/madarLogo3dImage.png" alt=""></span>
+      <div><small id="greet"></small><b>کاربر مادر</b></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="ping"></span></span>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="stat"><img src="../assets/icons/app/club.svg" alt=""><div><small>امتیاز باشگاه</small><b>۱٬۲۵۰</b></div></div>
+    <div class="stat"><img src="../assets/icons/app/hamicard.svg" alt=""><div><small>حامی کارت</small><b>فعال‌سازی</b></div></div>
+  </div>
+
+  <main id="sections"></main>
+
+  <div class="enamad" style="margin-top:26px"><img src="https://trustseal.enamad.ir/logo.aspx?id=521883&Code=ZuAwbEpNRfe7n91oE8A2rJJNCS4ZSen9" alt="" onerror="this.style.visibility='hidden'"></div>
+
+  <nav class="bar">
+    <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>مادر</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 8 4 3.5L12 5l4 6.5L20 8l-1.5 10h-13z"/></svg>باشگاه</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>حامی کارت</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M10 17h10"/></svg>بیشتر</button>
+  </nav>
+</div>
+
+<script src="src/data.js"></script>
+<script src="src/common.js"></script>
+<script>
+  const P = window.Proto;
+  document.getElementById("greet").textContent = P.greeting();
+
+  const chevron = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>`;
+  const SVC = {
+    estekhdam: ["#9C4FE6", "#4E1691"],
+    gharz: ["#E5B53A", "#9C6A0E"],
+    support: ["#47A9E8", "#1D5FA3"],
+  };
+
+  const R = {
+    IconGrid(s) {
+      return `<div class="sec-h"><h2>سرویس‌های مادر</h2><a>همه</a></div>
+      <section class="apps">${s.items.map((it) => {
+        const m = P.meta(it);
+        return `<div class="app" ${P.action(it)} style="--tint:${m.tint || "#A752E6"}">
+          ${it.badge ? `<span class="badge" style="background:${it.badge.bgColor}">${it.badge.name}</span>` : ""}
+          ${P.img(P.appIcon(it), it)}<b>${it.name}</b>${m.sub ? `<small>${m.sub}</small>` : ""}
+        </div>`;
+      }).join("")}</section>`;
+    },
+    Carousel(s) {
+      return `<section class="deck">
+        <div class="carousel-track">${s.items.map((it) =>
+          `<div class="slide" ${P.action(it)}><img src="${P.apiImage(it)}" alt=""></div>`).join("")}</div>
+        <div class="dots">${s.items.map(() => "<i></i>").join("")}</div>
+      </section>`;
+    },
+    HeroBanner(s) {
+      const it = s.items[0];
+      return `<div class="hero-banner" ${P.action(it)}><img src="${P.apiImage(it)}" alt=""></div>`;
+    },
+    ServiceGrid(s) {
+      return `<div class="sec-h"><h2>${s.title || "خدمات"}</h2></div>
+      <section class="svcs">${s.items.map((it) => {
+        const art = P.serviceArt(it);
+        const m = P.meta(it);
+        if (art.baked) return `<div class="svc baked" ${P.action(it)}><img src="${art.src}" alt=""></div>`;
+        const [c1, c2] = SVC[m.concept] || ["#9C4FE6", "#4E1691"];
+        return `<div class="svc" ${P.action(it)} style="--c1:${c1};--c2:${c2}">
+          ${P.img(art.src, it)}<b>${it.name}</b><small>${m.sub || ""}</small><span class="go">${chevron}</span>
+        </div>`;
+      }).join("")}</section>`;
+    },
+  };
+
+  const main = document.getElementById("sections");
+  main.innerHTML = P.sections().map((s) => (R[s.type] ? R[s.type](s) : "")).join("");
+  main.querySelectorAll(".deck").forEach((c) => P.carousel(c.querySelector(".carousel-track"), c.querySelector(".dots")));
+  P.bindActions(document.getElementById("root"));
+</script>
+</body>
+</html>

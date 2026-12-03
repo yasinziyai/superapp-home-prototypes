@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<defs>
+<radialGradient id="ground" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A0B45" stop-opacity=".28"/><stop offset="1" stop-color="#2A0B45" stop-opacity="0"/></radialGradient>
+<linearGradient id="stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8827BE"/><stop offset="1" stop-color="#4A1580"/></linearGradient><linearGradient id="rimg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A1A9C"/><stop offset="1" stop-color="#3A0B66"/></linearGradient><linearGradient id="ptr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEAA6"/><stop offset="1" stop-color="#E0A91F"/></linearGradient><radialGradient id="shade" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".35"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#2A0B45" stop-opacity=".25"/></radialGradient>
+</defs>
+<ellipse cx="120" cy="204" rx="84" ry="14" fill="url(#ground)"/>
+<path d="M120 120L82 192h18l20-44l20 44h18z" fill="url(#stand)"/>
+<rect x="66" y="186" width="108" height="14" rx="7" fill="url(#stand)"/>
+<circle cx="120" cy="90" r="74" fill="url(#rimg)"/>
+<circle cx="187" cy="90" r="3.2" fill="#FFD45E"/><circle cx="181.9" cy="115.6" r="3.2" fill="#FFF0B8"/><circle cx="167.4" cy="137.4" r="3.2" fill="#FFD45E"/><circle cx="145.6" cy="151.9" r="3.2" fill="#FFF0B8"/><circle cx="120" cy="157" r="3.2" fill="#FFD45E"/><circle cx="94.4" cy="151.9" r="3.2" fill="#FFF0B8"/><circle cx="72.6" cy="137.4" r="3.2" fill="#FFD45E"/><circle cx="58.1" cy="115.6" r="3.2" fill="#FFF0B8"/><circle cx="53" cy="90" r="3.2" fill="#FFD45E"/><circle cx="58.1" cy="64.4" r="3.2" fill="#FFF0B8"/><circle cx="72.6" cy="42.6" r="3.2" fill="#FFD45E"/><circle cx="94.4" cy="28.1" r="3.2" fill="#FFF0B8"/><circle cx="120" cy="23" r="3.2" fill="#FFD45E"/><circle cx="145.6" cy="28.1" r="3.2" fill="#FFF0B8"/><circle cx="167.4" cy="42.6" r="3.2" fill="#FFD45E"/><circle cx="181.9" cy="64.4" r="3.2" fill="#FFF0B8"/>
+<path d="M120 90L97 34.6A60 60 0 0 1 143 34.6z" fill="#8827BE"/><path d="M120 90L143 34.6A60 60 0 0 1 175.4 67z" fill="#F2C24E"/><path d="M120 90L175.4 67A60 60 0 0 1 175.4 113z" fill="#B145ED"/><path d="M120 90L175.4 113A60 60 0 0 1 143 145.4z" fill="#FF8A3D"/><path d="M120 90L143 145.4A60 60 0 0 1 97 145.4z" fill="#8827BE"/><path d="M120 90L97 145.4A60 60 0 0 1 64.6 113z" fill="#F2C24E"/><path d="M120 90L64.6 113A60 60 0 0 1 64.6 67z" fill="#B145ED"/><path d="M120 90L64.6 67A60 60 0 0 1 97 34.6z" fill="#3FC6A8"/>
+<circle cx="120" cy="90" r="60" fill="url(#shade)"/>
+<circle cx="120" cy="90" r="60" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2"/>
+<circle cx="120" cy="90" r="14" fill="#FFFFFF"/><circle cx="120" cy="90" r="7" fill="#8827BE"/>
+<path d="M109 6h22l-11 24z" fill="url(#ptr)" stroke="#C98A12" stroke-width="3" stroke-linejoin="round"/>
+<path d="M204 29Q204 40 215 40Q204 40 204 51Q204 40 193 40Q204 40 204 29z" fill="#FFD45E"/><path d="M34 52Q34 60 42 60Q34 60 34 68Q34 60 26 60Q34 60 34 52z" fill="#D9A2FA"/>
+</svg>
