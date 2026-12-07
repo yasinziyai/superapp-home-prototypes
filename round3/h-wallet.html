@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype H — Wallet</title>
+<link rel="stylesheet" href="../prototypes/src/base.css">
+<style>
+  /* H — Wallet: colours taken from the Hami card itself (navy, cyan, the
+     logo's lime), purple kept for the Madar brand mark only. Home leads with
+     a compact card strip; the club tab is a wallet of stacked cards. */
+  :root {
+    --navy: #06134D; --navy2: #0C1E66; --cyan: #00CFFF; --sky: #DDF5FD; --lime: #8DC63F; --limeSoft: #EDF6DF;
+    --bg: #EEF2F7; --card: #FFFFFF; --line: #E1E7EF;
+    --ink: #0C1530; --ink2: #3D4866; --muted: #7A849C; --pink: #F0657D;
+  }
+  .phone { background: var(--bg); color: var(--ink); height: 844px; }
+  @media (max-width: 499px) { .phone { width: 100vw; height: 100dvh; } }
+  .scroll { height: 100%; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .g { width: 22px; height: 22px; flex: none; }
+
+  /* navy band with the card's petal pattern, cropped */
+  .band { position: relative; background: var(--navy); color: #fff; padding-bottom: 20px; border-radius: 0 0 30px 30px; overflow: hidden; }
+  .band .pattern { position: absolute; inset: 0; overflow: hidden; opacity: .16; mix-blend-mode: screen; pointer-events: none; }
+  .band .pattern img { position: absolute; width: 210%; max-width: none; left: 50%; top: 30%; transform: translate(-50%, -30%); }
+  .band > *:not(.pattern) { position: relative; }
+  .statusbar { color: #fff; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; }
+  .me { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .me .av { width: 44px; height: 44px; border-radius: 15px; background: var(--cyan); color: var(--navy); display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+  .me small { display: block; font-size: 11.5px; color: rgba(255,255,255,.6); }
+  .me b { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 2px; }
+  .me b .g { width: 14px; height: 14px; opacity: .6; }
+  .ib { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.08); color: #fff; }
+  .ibs { display: flex; gap: 8px; }
+  .login { height: 38px; padding: 0 14px; border-radius: 12px; background: var(--cyan); color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+
+  /* switch: two chips, the active one is lime like the logo's heart */
+  .switch { display: flex; gap: 8px; padding: 18px 18px 0; }
+  .switch button { height: 40px; padding: 0 16px; border-radius: 13px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.75); background: rgba(255,255,255,.07); display: flex; align-items: center; gap: 6px; transition: background .2s, color .2s; }
+  .switch button .g { width: 18px; height: 18px; }
+  .switch button.on { background: #fff; color: var(--navy); }
+
+  /* ---------- home ---------- */
+  .strip { margin: 18px 18px 0; border-radius: 20px; background: var(--navy2); padding: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; border: 1px solid rgba(0,207,255,.18); }
+  .mini { width: 78px; height: 49px; border-radius: 8px; overflow: hidden; flex: none; box-shadow: 0 8px 16px -8px #000; }
+  .mini img { width: 100%; height: 100%; object-fit: cover; }
+  .strip .t { flex: 1; }
+  .strip small { display: block; font-size: 11px; color: rgba(255,255,255,.6); }
+  .strip b { display: block; font-size: 19px; font-weight: 900; margin-top: 1px; }
+  .strip b em { font-style: normal; font-weight: 400; font-size: 11px; color: rgba(255,255,255,.6); }
+  .strip .pts { text-align: left; padding-right: 12px; border-right: 1px solid rgba(255,255,255,.12); }
+  .strip .pts b { color: var(--cyan); }
+  .strip .cta { height: 36px; padding: 0 14px; border-radius: 12px; background: var(--lime); color: #17300A; font-weight: 800; font-size: 12.5px; display: grid; place-items: center; }
+
+  .h2 { display: flex; align-items: center; justify-content: space-between; padding: 24px 20px 12px; }
+  .h2 h2 { font-size: 15px; font-weight: 800; }
+  .h2 a { font-size: 12px; font-weight: 700; color: var(--navy2); display: flex; align-items: center; gap: 2px; cursor: pointer; }
+  .h2 a .g { width: 14px; height: 14px; }
+
+  .apps { display: flex; gap: 10px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
+  .apps::-webkit-scrollbar { display: none; }
+  .app { position: relative; flex: 1 0 104px; background: var(--card); border-radius: 22px; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+  .app img { width: 58px; height: 58px; border-radius: 18px; }
+  .app b { font-size: 13px; font-weight: 800; }
+  .app .badge { position: absolute; top: -7px; left: 8px; font-size: 10px; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--bg); }
+
+  .slider { margin-top: 20px; }
+  .slider .carousel-track { gap: 10px; padding: 0 18px; scroll-padding: 0 18px; }
+  .slider .carousel-track > div { width: 300px; aspect-ratio: 2 / 1; border-radius: 20px; overflow: hidden; cursor: pointer; transition: transform .35s cubic-bezier(.23,1,.32,1), opacity .35s; transform: scale(.94); opacity: .6; }
+  .slider .carousel-track > div.active { transform: none; opacity: 1; }
+  .slider img { width: 100%; height: 100%; object-fit: cover; }
+
+  .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 18px; }
+  .sv { border-radius: 20px; padding: 14px 12px; min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; background: var(--card); }
+  .sv .ic { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--sky); color: var(--navy2); }
+  .sv.lime .ic { background: var(--limeSoft); color: #4E7A17; }
+  .sv.pink .ic { background: #FDE6EA; color: #C2364F; }
+  .sv b { font-size: 13.5px; font-weight: 800; display: block; }
+  .sv small { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .invite { margin: 22px 18px 0; border-radius: 22px; padding: 16px; display: flex; gap: 12px; align-items: center; background: var(--limeSoft); cursor: pointer; }
+  .invite .t { flex: 1; }
+  .invite b { font-size: 14.5px; font-weight: 800; display: block; }
+  .invite small { font-size: 12px; color: #4E6236; display: block; margin-top: 2px; }
+  .invite .code { font: 800 13px/1 Yekan; letter-spacing: 1px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed #9EC46C; color: #3D6410; direction: ltr; }
+  .enamad { padding: 26px 0 40px; }
+
+  /* ---------- club: wallet ---------- */
+  .wallet { position: relative; margin: -96px 18px 4px; }
+  .phone[data-tab="club"] .band { padding-bottom: 120px; }
+  .wallet .hc .hc-face { box-shadow: 0 20px 34px -18px rgba(0,0,0,.8); }
+  .peek { position: relative; height: 66px; margin-bottom: -22px; border-radius: 18px 18px 0 0; padding: 12px 16px; display: flex; align-items: flex-start; justify-content: space-between; color: var(--ink); box-shadow: 0 -6px 14px -8px rgba(0,0,0,.5); }
+  .peek .lg { display: flex; gap: 10px; align-items: center; }
+  .peek img { width: 30px; height: 30px; border-radius: 9px; background: #fff; object-fit: contain; }
+  .peek b { font-size: 13px; font-weight: 800; }
+  .peek > span:last-child { font-size: 13px; font-weight: 800; padding-top: 5px; }
+  .peek small { font-size: 10.5px; font-weight: 400; opacity: .7; }
+  .wallet .front { position: relative; }
+  .bal { margin: 0 18px; background: var(--card); border-radius: 22px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bal small { font-size: 12px; color: var(--muted); }
+  .bal b { display: block; font-size: 25px; font-weight: 900; margin-top: 2px; }
+  .bal b em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .charge { height: 44px; padding: 0 16px; border-radius: 14px; background: var(--navy); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .charge .g { width: 18px; height: 18px; color: var(--cyan); }
+
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 18px 0; }
+  .q { background: var(--card); border-radius: 18px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); cursor: pointer; }
+  .q .g { color: var(--navy2); }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 18px; }
+  .stat { border-radius: 22px; padding: 14px; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: relative; overflow: hidden; }
+  .stat.p { background: var(--navy); color: #fff; }
+  .stat.s { background: var(--lime); color: #17300A; }
+  .stat small { font-size: 12px; opacity: .75; }
+  .stat b { font-size: 30px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .stat b .g { width: 22px; height: 22px; }
+  .stat .go { position: absolute; top: 12px; left: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+  .stat.s .go { background: rgba(23,48,10,.1); }
+  .stat .go .g { width: 15px; height: 15px; }
+
+  .ms { margin: 0 18px; background: var(--card); border-radius: 22px; padding: 4px 16px; }
+  .m { display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+  .m + .m { border-top: 1px solid var(--line); }
+  .m .ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: #FDE6EA; color: #C2364F; }
+  .m .t { flex: 1; }
+  .m b { font-size: 13.5px; font-weight: 800; display: block; }
+  .m small { font-size: 11.5px; color: var(--muted); }
+  .m .rw { font-size: 12px; font-weight: 800; color: #4E7A17; background: var(--limeSoft); padding: 4px 10px; border-radius: 999px; }
+
+  .discs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 18px; }
+  .disc { background: var(--card); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+  .disc .r { display: flex; align-items: center; justify-content: space-between; }
+  .disc img { width: 40px; height: 40px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+  .disc .pct { font-size: 14px; font-weight: 900; color: var(--navy); background: var(--sky); padding: 4px 10px; border-radius: 999px; }
+  .disc b { font-size: 13px; font-weight: 800; }
+  .disc small { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .disc small .g { width: 12px; height: 12px; }
+
+  .gj { padding: 18px 18px 0; color: #fff; }
+  .gj h3 { font-size: 22px; font-weight: 900; line-height: 1.5; }
+  .gj h3 span { color: var(--cyan); }
+  .gj p { font-size: 12.5px; line-height: 1.9; color: rgba(255,255,255,.7); margin-top: 6px; }
+
+  [hidden] { display: none !important; }
+  [data-go] { cursor: pointer; transition: transform .16s cubic-bezier(.23,1,.32,1); -webkit-user-select: none; user-select: none; }
+  [data-go]:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<div class="phone" id="root">
+  <div class="scroll" id="scroll">
+    <header class="band">
+      <div class="pattern"><img src="../vendor/images/hamicard/hamicard-front.webp" alt=""></div>
+      <div class="statusbar"><span>9:41</span><span class="dots"><b></b><i></i></span></div>
+      <div class="bar" id="bar"></div>
+      <div class="switch" role="tablist" id="switch"></div>
+      <div data-panel="home" id="homeHead"></div>
+      <div data-panel="club" id="clubHead" hidden></div>
+    </header>
+    <section data-panel="home" id="home"></section>
+    <section data-panel="club" id="club" hidden></section>
+  </div>
+</div>
+
+<script src="../prototypes/src/data.js"></script>
+<script src="../prototypes/src/common.js"></script>
+<script src="../full/src/glyphs.js"></script>
+<script src="src/kit.js"></script>
+<script>
+  const { G, fa, GUEST, USER, DISCOUNTS, MISSIONS, ART, card, P } = R3;
+  const root = document.getElementById("root");
+  const scroll = document.getElementById("scroll");
+  if (R3.params.has("shot")) document.body.classList.add("shot");
+  const act = (it) => `${it.action.type === "web" ? "WebView → " : "router.push → "}${it.action.address}`;
+
+  document.getElementById("bar").innerHTML = GUEST
+    ? `<div class="me"><span class="av"><img src="${ART.logo3d}" alt="" style="width:30px"></span><div><small>${P.greeting()}</small><b>به بامادر خوش اومدی</b></div></div>
+       <div class="ibs"><button class="login" data-go="router.push(superapplogin)">ورود ${G("login")}</button><button class="ib" data-go="MenuSheet" aria-label="منو">${G("menu")}</button></div>`
+    : `<div class="me" data-go="router.push(userinfopage)"><span class="av">${USER.initial}</span><div><small>${P.greeting()}</small><b>${USER.first} ${USER.last} ${G("chevron-left")}</b></div></div>
+       <div class="ibs"><button class="ib" data-go="notifications" aria-label="اعلان‌ها">${G("bell")}</button><button class="ib" data-go="MenuSheet" aria-label="منو">${G("menu")}</button></div>`;
+  document.getElementById("switch").innerHTML = `
+    <button data-tab="home" role="tab">${G("home")} بامادر</button>
+    <button data-tab="club" role="tab">${G("hamicard")} حامی کارت و باشگاه</button>`;
+
+  // ---------- home ----------
+  document.getElementById("homeHead").innerHTML = `
+    <div class="strip" data-go="${GUEST ? "router.push(superapplogin)" : "tab: club"}" id="strip">
+      <span class="mini"><img src="${ART.front}" alt=""></span>
+      ${GUEST
+        ? `<div class="t"><b style="font-size:14px">حامی کارت بگیر</b><small>امتیاز، ستاره و تخفیف از همه‌ی مجموعه‌های مادر</small></div><span class="cta">عضویت</span>`
+        : `<div class="t"><small>موجودی حامی کارت</small><b>${fa(USER.balance)} <em>تومان</em></b></div>
+           <div class="pts"><small>امتیاز</small><b>${fa(USER.points)}</b></div>`}
+    </div>`;
+  if (!GUEST) document.getElementById("strip").addEventListener("click", () => document.querySelector('[data-tab="club"]').click());
+
+  const svc = R3.services();
+  const tone = { gharz: "lime", support: "pink" };
+  document.getElementById("home").innerHTML = `
+    <div class="h2"><h2>اپ‌های مادر</h2></div>
+    <div class="apps">
+      ${R3.apps().map((it) => `<div class="app" data-go="${act(it)}">${it.badge ? `<span class="badge" style="background:${it.badge.bgColor}">${it.badge.name}</span>` : ""}${P.img(P.appIcon(it), it)}<b>${it.name}</b></div>`).join("")}
+    </div>
+    <div class="slider"><div class="carousel-track" id="track">${R3.banners().map((it) => `<div data-go="${it.action.address}">${P.img(P.apiImage(it), it)}</div>`).join("")}</div></div>
+    <div class="h2"><h2>${svc.title || "خدمات"}</h2><a data-go="router.push(services)">همه ${G("chevron-left")}</a></div>
+    <div class="svc">
+      ${svc.items.map((it) => {
+        const m = P.meta(it);
+        return `<div class="sv ${tone[m.concept] || ""}" data-go="${act(it)}"><span class="ic">${G(m.concept || "sparkle")}</span><div><b>${it.name}</b><small>${m.sub || ""}</small></div></div>`;
+      }).join("")}
+    </div>
+    ${GUEST ? "" : `<div class="invite" id="invite"><div class="t"><b>دوستت رو دعوت کن، ۵ ستاره بگیر</b><small>کد رو بفرست، وقتی عضو شد ستاره‌ها مال توئه</small></div><span class="code">${USER.code}</span></div>`}
+    <div class="enamad"><img src="https://trustseal.enamad.ir/logo.aspx?id=521883&Code=ZuAwbEpNRfe7n91oE8A2rJJNCS4ZSen9" alt="" onerror="this.style.visibility='hidden'"></div>`;
+  R3.slider(document.getElementById("track"));
+  const inv = document.getElementById("invite");
+  if (inv) inv.addEventListener("click", () => R3.toast("کد معرف کپی شد"));
+
+  // ---------- club ----------
+  const tints = ["#F4E6D3", "#D8EEF9"];
+  // shop wallets peek above the Hami card, like a wallet of cards. The stack
+  // overlaps the bottom of the navy band.
+  const walletHtml = GUEST
+    ? `<div class="wallet">${card({ guest: true, id: "gh" })}</div>`
+    : `<div class="wallet">
+         ${USER.shopWallets.map((w, i) => `<div class="peek" style="background:${tints[i % 2]}" data-go="wallet: ${w.label}">
+           <span class="lg"><img src="${w.logo}" alt=""><b>${w.label}</b></span><span>${fa(w.balance)} <small>تومان</small></span></div>`).join("")}
+         <div class="front">${card()}</div>
+       </div>`;
+  document.getElementById("clubHead").innerHTML = GUEST
+    ? `<div class="gj"><h3>حامی کارت، <span>کارت عضویت</span><br>باشگاه مشتریان مادر</h3><p>با هر خرید از مجموعه‌های مادر امتیاز و ستاره بگیر.</p></div>`
+    : "";
+
+  document.getElementById("club").innerHTML = GUEST
+    ? `${walletHtml}<div style="padding:18px 18px 60px"><button class="charge" style="width:100%;height:50px;justify-content:center;font-size:14px" data-go="router.push(superapplogin)">${G("login")} ورود و عضویت</button></div>`
+    : `${walletHtml}<div style="padding-top:16px">
+         <div>
+           <div class="bal">
+             <div><small>موجودی حامی کارت</small><b>${fa(USER.balance)} <em>تومان</em></b></div>
+             <button class="charge" data-go="router.push(hamicard/charge)">${G("plus")} افزایش</button>
+           </div>
+           <div class="quick">
+             <div class="q" data-go="router.push(transactions)">${G("list")} تراکنش‌ها</div>
+             <div class="q" data-go="router.push(changepassword)">${G("key")} رمز کارت</div>
+             <div class="q" data-go="router.push(invitefriends)">${G("gift")} دعوت</div>
+           </div>
+
+           <div class="h2"><h2>امتیاز و ستاره</h2></div>
+           <div class="duo">
+             <div class="stat p" data-go="router.push(mypoints)"><span class="go">${G("chevron-left")}</span><small>امتیازهای من</small><b>${fa(USER.points)}</b></div>
+             <div class="stat s" data-go="router.push(mystar)"><span class="go">${G("chevron-left")}</span><small>ستاره‌های من</small><b>${fa(USER.stars)} ${G("star")}</b></div>
+           </div>
+
+           <div class="h2"><h2>ماموریت‌ها</h2></div>
+           <div class="ms">${MISSIONS.map((m) => `<div class="m" data-go="mission: ${m.key}"><span class="ic">${G(m.icon)}</span><div class="t"><b>${m.title}</b><small>${m.sub}</small></div><span class="rw">+${fa(m.reward)} ستاره</span></div>`).join("")}</div>
+
+           <div class="h2"><h2>تخفیفات ویژه</h2><a data-go="router.push(specialdiscount)">همه ${G("chevron-left")}</a></div>
+           <div class="discs">${DISCOUNTS.map((d) => `<div class="disc" data-go="discount: ${d.shop}"><div class="r"><img src="${d.logo}" alt=""><span class="pct">٪${fa(d.pct)}</span></div><div><b>${d.shop}</b><small>${G("clock")} ${fa(d.days)} روز مانده</small></div></div>`).join("")}</div>
+           <div style="height:60px"></div>
+         </div>
+       </div>`;
+
+  R3.bindFlips(root);
+  R3.bindGo(root);
+  R3.bindTabs(root, () => (scroll.scrollTop = 0));
+</script>
+</body>
+</html>

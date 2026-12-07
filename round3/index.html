@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Super App Home — round 3</title>
+<style>
+  @font-face { font-family: Yekan; src: url("../vendor/fonts/IRANYekanXFaNum-Regular.ttf"); }
+  @font-face { font-family: Yekan; font-weight: 800; src: url("../vendor/fonts/IRANYekanXFaNum-ExtraBold.ttf"); }
+  body { margin: 0; font-family: Yekan, sans-serif; background: #E9E7EC; color: #1C1A22; }
+  header { padding: 28px 32px 8px; max-width: 1240px; }
+  h1 { font-weight: 800; font-size: 22px; margin: 0; }
+  p { color: #6B6575; font-size: 13px; margin: 6px 0 0; line-height: 1.9; }
+  .ctl { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .ctl button { font: inherit; font-size: 12px; border: 1px solid #D3CEDA; background: #fff; padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+  .ctl button.on { background: #1C1A22; color: #fff; border-color: #1C1A22; }
+  .row { display: flex; gap: 28px; padding: 24px 32px 48px; overflow-x: auto; }
+  .col h2 { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+  .col small { display: block; color: #6B6575; font-size: 12px; margin-bottom: 12px; max-width: 390px; line-height: 1.8; min-height: 88px; }
+  iframe { width: 390px; height: 844px; border: 0; border-radius: 40px; background: #fff; box-shadow: 0 30px 60px -20px rgba(20,10,40,.35), 0 0 0 9px #111; }
+  .col a { font-size: 12px; color: #6A1FB0; display: inline-block; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>دور ۳ — صفحه اصلی بامادر و باشگاه مشتریان</h1>
+  <p>ساختار فعلی حفظ شده (هدر کاربر، سوییچ بامادر/باشگاه، اپ‌ها، اسلایدر، خدمات · کارت، موجودی، امتیاز و ستاره، ماموریت‌ها، تخفیف‌ها) و فقط زبان بصری عوض شده. هر سه با همان دیتای <code>/v1/section/v2</code> رندر می‌شوند. روی کارت بزنید تا بچرخد؛ سوییچ بالا بین دو تب جابه‌جا می‌کند.</p>
+  <div class="ctl" id="ctl">
+    <button data-q="" class="on">عضو · خانه</button>
+    <button data-q="tab=club">عضو · باشگاه</button>
+    <button data-q="guest">مهمان · خانه</button>
+    <button data-q="guest&tab=club">مهمان · باشگاه</button>
+  </div>
+</header>
+<div class="row">
+  <div class="col"><h2>F — Stage</h2><small>تیره و آرام، دقیقاً با الگوی رفرنس: در باشگاه حامی‌کارت عمودی روی «صحنه» است و شیت پایین رویش بالا می‌آید و کارت عقب می‌رود. سوییچ داخل نوار بالا، ردیف‌های دایره‌آیکون، کوپن‌های سوراخ‌دار.</small><iframe data-src="f-stage.html"></iframe><br><a href="f-stage.html" target="_blank">باز کردن تمام‌صفحه ↗</a></div>
+  <div class="col"><h2>G — Paper</h2><small>روشن و گرم، مثل یک مجله: خط‌های نازک به‌جای سایه، یک رنگ جوهر، بنفش فقط برای دکمه‌ها، فونت مربع برای چند لحظه‌ی مهم (سلام، موجودی، اعداد). تب‌ها زیرخط‌دار، اپ اول تایل عریض.</small><iframe data-src="g-paper.html"></iframe><br><a href="g-paper.html" target="_blank">باز کردن تمام‌صفحه ↗</a></div>
+  <div class="col"><h2>H — Wallet</h2><small>رنگ‌ها از خود حامی‌کارت (سرمه‌ای، فیروزه‌ای، سبزِ قلبِ لوگو) با پترن گلبرگ کارت در هدر. باشگاه یک کیف کارت است: کیف‌پول‌های اختصاصی فروشگاه‌ها پشت حامی‌کارت بیرون زده‌اند.</small><iframe data-src="h-wallet.html"></iframe><br><a href="h-wallet.html" target="_blank">باز کردن تمام‌صفحه ↗</a></div>
+</div>
+<script>
+  const frames = [...document.querySelectorAll("iframe")];
+  const load = (q) => frames.forEach((f) => (f.src = f.dataset.src + (q ? "?" + q : "")));
+  load("");
+  document.getElementById("ctl").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#ctl button").forEach((x) => x.classList.toggle("on", x === b));
+    load(b.dataset.q);
+  });
+</script>
+</body>
+</html>

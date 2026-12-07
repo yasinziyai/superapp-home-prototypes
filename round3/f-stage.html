@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype F — Stage</title>
+<link rel="stylesheet" href="../prototypes/src/base.css">
+<style>
+  /* F — Stage: dark, quiet, the Hami card is the hero. Pattern from the
+     reference: vertical card on a stage, a sheet that slides over it. */
+  :root {
+    --bg: #151922; --s1: #20263300; --s1: #1F2531; --s2: #283041; --line: #2E3647;
+    --ink: #ECEFF4; --ink2: #B9C0CD; --muted: #848DA0;
+    --accent: #79C4EC; --accentInk: #0D2233; --pink: #F0657D; --gold: #F3C24F;
+  }
+  .phone { background: var(--bg); color: var(--ink); height: 844px; }
+  @media (max-width: 499px) { .phone { width: 100vw; height: 100dvh; } }
+  .scroll { height: 100%; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .g { width: 22px; height: 22px; flex: none; }
+
+  /* top bar: avatar · switch · menu, the switch lives in the bar */
+  .top { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-bottom: 10px; }
+  .statusbar { color: var(--ink); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 0; }
+  .round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); background: var(--s1); }
+  .avatar { background: #2D3B55; color: #CFE6F5; font-weight: 800; font-size: 17px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px #3E5778; }
+  .avatar.login { width: auto; padding: 0 14px; border-radius: 21px; gap: 6px; display: flex; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--s2); box-shadow: none; }
+  .seg { position: relative; display: flex; width: 206px; padding: 4px; border-radius: 16px; background: var(--s1); }
+  .seg .thumb { position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px); border-radius: 12px; background: var(--s2); transition: transform .26s cubic-bezier(.77,0,.175,1); }
+  .phone[data-tab="club"] .seg .thumb { transform: translateX(-100%); }
+  .seg button { position: relative; flex: 1; height: 36px; font-size: 13px; font-weight: 700; color: var(--muted); transition: color .2s; }
+  .seg button.on { color: var(--ink); }
+
+  /* ---------- home ---------- */
+  .hello { padding: 18px 20px 0; }
+  .hello small { color: var(--muted); font-size: 12px; }
+  .hello h1 { font: 800 25px/1.5 Yekan; margin-top: 2px; }
+  .hello h1 span { color: var(--accent); }
+
+  .stats { display: flex; margin: 16px 16px 0; border-radius: 20px; background: var(--s1); }
+  .stats > div { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+  .stats > div + div { border-right: 1px solid var(--line); }
+  .stats small { color: var(--muted); font-size: 11px; display: flex; align-items: center; gap: 5px; }
+  .stats small .g { width: 14px; height: 14px; }
+  .stats b { font-size: 17px; font-weight: 800; }
+  .stats em { font-style: normal; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .stats .guest { flex-direction: row; align-items: center; gap: 12px; }
+  .stats .guest div { flex: 1; }
+  .stats .guest button { height: 38px; padding: 0 16px; border-radius: 12px; background: var(--accent); color: var(--accentInk); font-weight: 800; font-size: 13px; }
+
+  .h2 { display: flex; align-items: baseline; justify-content: space-between; padding: 26px 20px 12px; }
+  .h2 h2 { font-size: 15px; font-weight: 800; }
+  .h2 a { font-size: 12px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 2px; }
+  .h2 a .g { width: 14px; height: 14px; }
+
+  .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; }
+  .app { position: relative; padding: 14px 10px 12px; border-radius: 20px; background: var(--s1); display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+  .app img { width: 54px; height: 54px; border-radius: 17px; }
+  .app b { font-size: 13px; font-weight: 700; }
+  .app small { font-size: 10.5px; color: var(--muted); margin-top: -6px; }
+  .app .badge { position: absolute; top: 8px; left: 8px; font-size: 9.5px; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 999px; }
+  .app.more .grid4 { width: 54px; height: 54px; border-radius: 17px; background: var(--s2); display: grid; place-items: center; color: var(--accent); }
+
+  .slider { margin-top: 22px; }
+  .slider .carousel-track { gap: 10px; padding: 0 16px; scroll-padding: 0 16px; }
+  .slider .carousel-track > div { width: 358px; aspect-ratio: 2 / 1; border-radius: 20px; overflow: hidden; background: var(--s1); cursor: pointer; }
+  .slider img { width: 100%; height: 100%; object-fit: cover; }
+  .ticks { display: flex; gap: 4px; justify-content: center; margin-top: 12px; }
+  .ticks i { width: 6px; height: 3px; border-radius: 2px; background: var(--line); transition: width .3s cubic-bezier(.23,1,.32,1), background .3s; }
+  .ticks i.on { width: 18px; background: var(--ink2); }
+
+  .rows { margin: 0 16px; border-radius: 22px; background: var(--s1); padding: 4px 0; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--accentInk); }
+  .dot.pink { background: var(--pink); color: #3A0711; }
+  .dot.gold { background: var(--gold); color: #3B2A00; }
+  .dot .g { width: 21px; height: 21px; }
+  .row .t { flex: 1; min-width: 0; }
+  .row b { display: block; font-size: 14px; font-weight: 700; }
+  .row small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .end { color: var(--muted); display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .row .end .g { width: 18px; height: 18px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(243,194,79,.14); color: var(--gold); display: flex; align-items: center; gap: 3px; }
+  .pill .g { width: 12px; height: 12px; }
+
+  .enamad { padding: 28px 0 40px; }
+  .enamad img { filter: grayscale(1) brightness(1.6); opacity: .6; }
+
+  /* ---------- club: card on a stage, sheet slides over it ---------- */
+  .stage { position: sticky; top: 100px; display: flex; justify-content: center; padding: 6px 0 0; z-index: 0; }
+  .stage .hc { transform-origin: 50% 20%; will-change: transform, opacity; }
+  .hc-v .hc-face { border-radius: 22px; box-shadow: 0 30px 50px -22px rgba(0,0,0,.7); }
+  .sheet { position: relative; z-index: 2; margin-top: 34px; min-height: 760px; background: #1A1F2A; border-radius: 28px 28px 0 0; padding: 10px 0 60px; box-shadow: 0 -1px 0 rgba(255,255,255,.05); }
+  .grab { width: 44px; height: 4px; border-radius: 2px; background: #3A4356; margin: 0 auto 18px; }
+  .bal { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 16px; }
+  .bal small { color: var(--muted); font-size: 12px; }
+  .bal b { display: block; font-size: 26px; font-weight: 900; margin-top: 2px; letter-spacing: -.3px; }
+  .bal b em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .bal .hide { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+  .tile { height: 92px; border-radius: 18px; background: var(--s2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--accent); cursor: pointer; }
+  .tile b { font-size: 14px; font-weight: 700; }
+  .tile .g { width: 26px; height: 26px; }
+  .sheet .rows { background: transparent; margin: 0 4px; }
+  .sheet .row + .row { border-top: 0; }
+  .sheet .h2 { padding-top: 24px; padding-bottom: 6px; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+  .meter { border-radius: 18px; padding: 14px; background: var(--s1); cursor: pointer; }
+  .meter small { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .meter b { display: flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 900; margin-top: 4px; }
+  .meter b .g { width: 18px; height: 18px; color: var(--gold); }
+  .meter .bar2 { height: 4px; border-radius: 2px; background: var(--line); margin-top: 10px; overflow: hidden; }
+  .meter .bar2 i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+  .meter p { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+
+  .coupons { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .coupons::-webkit-scrollbar { display: none; }
+  .coupon { flex: none; width: 152px; border-radius: 18px; background: var(--s1); padding: 12px; position: relative; cursor: pointer; }
+  .coupon::before, .coupon::after { content: ""; position: absolute; top: 66px; width: 14px; height: 14px; border-radius: 50%; background: #1A1F2A; }
+  .coupon::before { right: -7px; } .coupon::after { left: -7px; }
+  .coupon .lg { display: flex; justify-content: space-between; align-items: flex-start; height: 54px; }
+  .coupon .lg img { width: 44px; height: 44px; border-radius: 12px; background: #fff; object-fit: contain; }
+  .coupon .lg b { font-size: 22px; font-weight: 900; color: var(--accent); }
+  .coupon hr { border: 0; border-top: 1.5px dashed var(--line); margin: 12px -12px 10px; }
+  .coupon strong { display: block; font-size: 13px; font-weight: 700; }
+  .coupon small { display: flex; gap: 4px; align-items: center; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .coupon small .g { width: 12px; height: 12px; }
+
+  .join { padding: 4px 20px 0; text-align: center; }
+  .join h3 { font-size: 18px; font-weight: 800; }
+  .join p { color: var(--muted); font-size: 12.5px; line-height: 1.9; margin-top: 6px; }
+  .join button { margin-top: 16px; width: 100%; height: 50px; border-radius: 16px; background: var(--accent); color: var(--accentInk); font-weight: 800; font-size: 14px; }
+  .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+  .perks div { background: var(--s1); border-radius: 16px; padding: 12px 6px; font-size: 11.5px; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .perks .g { color: var(--accent); }
+
+  [hidden] { display: none !important; }
+  [data-go], [data-flip] { -webkit-user-select: none; user-select: none; }
+  [data-go]:active { transform: scale(.97); }
+  [data-go] { transition: transform .16s cubic-bezier(.23,1,.32,1); }
+</style>
+</head>
+<body>
+<div class="phone" id="root">
+  <div class="scroll" id="scroll">
+    <div class="top">
+      <div class="statusbar"><span>9:41</span><span class="dots"><b></b><i></i></span></div>
+      <div class="bar">
+        <button class="round avatar" id="who" data-go="router.push(userinfopage)" aria-label="اطلاعات کاربری"></button>
+        <div class="seg" role="tablist">
+          <span class="thumb"></span>
+          <button data-tab="home" role="tab">بامادر</button>
+          <button data-tab="club" role="tab">باشگاه</button>
+        </div>
+        <button class="round" data-go="MenuSheet" aria-label="منو"><span id="menuIcon"></span></button>
+      </div>
+    </div>
+
+    <section data-panel="home" id="home"></section>
+    <section data-panel="club" id="club" hidden></section>
+  </div>
+</div>
+
+<script src="../prototypes/src/data.js"></script>
+<script src="../prototypes/src/common.js"></script>
+<script src="../full/src/glyphs.js"></script>
+<script src="src/kit.js"></script>
+<script>
+  const { G, fa, today, GUEST, USER, DISCOUNTS, MISSIONS, card, P } = R3;
+  const root = document.getElementById("root");
+  const scroll = document.getElementById("scroll");
+  if (R3.params.has("shot")) document.body.classList.add("shot");
+  document.getElementById("menuIcon").outerHTML = G("menu");
+  const who = document.getElementById("who");
+  if (GUEST) { who.className = "round avatar login"; who.innerHTML = `ورود ${G("login")}`; who.dataset.go = "router.push(superapplogin)"; }
+  else who.textContent = USER.initial;
+
+  // ---------- home ----------
+  const apps = R3.apps();
+  const MAX = 6;
+  const overflow = apps.length > MAX;
+  const shown = overflow ? apps.slice(0, MAX - 1) : apps;
+  const svc = R3.services();
+  const tone = { estekhdam: "", gharz: "gold", support: "" };
+
+  document.getElementById("home").innerHTML = `
+    <div class="hello">
+      <small>${today}</small>
+      <h1>${GUEST ? "سلام، <span>خوش اومدی</span>" : `سلام ${USER.first}`}</h1>
+    </div>
+    <div class="stats">
+      ${GUEST
+        ? `<div class="guest" data-go="router.push(superapplogin)"><div><small>${G("club")} باشگاه مشتریان مادر</small><b style="font-size:14px">امتیاز، ستاره و تخفیف بگیر</b></div><button>عضویت</button></div>`
+        : `<div data-go="router.push(hamicard/charge)"><small>${G("hamicard")} موجودی حامی کارت</small><b>${fa(USER.balance)} <em>تومان</em></b></div>
+           <div data-go="router.push(mypoints)"><small>${G("club")} امتیاز باشگاه</small><b>${fa(USER.points)}</b></div>`}
+    </div>
+
+    <div class="h2"><h2>اپ‌های مادر</h2></div>
+    <div class="apps">
+      ${shown.map((it) => {
+        const m = P.meta(it);
+        return `<div class="app" data-go="${it.action.type === "web" ? "WebView → " : "router.push → "}${it.action.address}">
+          ${it.badge ? `<span class="badge" style="background:${it.badge.bgColor}">${it.badge.name}</span>` : ""}
+          ${P.img(P.appIcon(it), it)}
+          <b>${it.name}</b>${m.sub ? `<small>${m.sub}</small>` : ""}
+        </div>`;
+      }).join("")}
+      ${overflow ? `<div class="app more" data-go="router.push(services)"><span class="grid4">${G("grid")}</span><b>همه</b><small>${fa(apps.length)} اپ</small></div>` : ""}
+    </div>
+
+    <div class="slider">
+      <div class="carousel-track" id="track">${R3.banners().map((it) => `<div data-go="${it.action.address}">${P.img(P.apiImage(it), it)}</div>`).join("")}</div>
+      <div class="ticks" id="ticks">${R3.banners().map(() => "<i></i>").join("")}</div>
+    </div>
+
+    <div class="h2"><h2>${svc.title || "خدمات"}</h2><a data-go="router.push(services)">همه ${G("chevron-left")}</a></div>
+    <div class="rows">
+      ${svc.items.map((it) => {
+        const m = P.meta(it);
+        return `<div class="row" data-go="${it.action.address}">
+          <span class="dot ${tone[m.concept] || ""}">${G(m.concept || "sparkle")}</span>
+          <div class="t"><b>${it.name}</b><small>${m.sub || ""}</small></div>
+          <span class="end">${G("chevron-left")}</span>
+        </div>`;
+      }).join("")}
+      <div class="row" data-go="router.push(${GUEST ? "superapplogin" : "invitefriends"})">
+        <span class="dot pink">${G(GUEST ? "club" : "gift")}</span>
+        <div class="t"><b>${GUEST ? "عضو باشگاه مشتریان شو" : "دوستانت رو دعوت کن"}</b><small>${GUEST ? "با هر خرید امتیاز بگیر" : "برای هر دوست ۵ ستاره"}</small></div>
+        <span class="end">${G("chevron-left")}</span>
+      </div>
+    </div>
+    <div class="enamad"><img src="https://trustseal.enamad.ir/logo.aspx?id=521883&Code=ZuAwbEpNRfe7n91oE8A2rJJNCS4ZSen9" alt="" onerror="this.style.visibility='hidden'"></div>
+  `;
+
+  const ticks = [...document.querySelectorAll("#ticks i")];
+  R3.slider(document.getElementById("track"), (i) => ticks.forEach((t, k) => t.classList.toggle("on", k === i)));
+
+  // ---------- club ----------
+  const masked = { on: false };
+  const balanceHtml = () => masked.on ? "••••••" : `${fa(USER.balance)} <em>تومان</em>`;
+
+  document.getElementById("club").innerHTML = GUEST
+    ? `<div class="stage"><div id="stageCard">${card({ vertical: true, guest: true, id: "guest" }).replace('data-flip="guest"', 'data-go="router.push(superapplogin)"')}</div></div>
+       <div class="sheet">
+         <div class="grab"></div>
+         <div class="join">
+           <h3>حامی کارت مال خودت</h3>
+           <p>عضو باشگاه مشتریان مادر شو، کارتت رو بگیر و از همه‌ی فروشگاه‌های مادر امتیاز، ستاره و تخفیف بگیر.</p>
+           <div class="perks"><div>${G("club")}امتیاز خرید</div><div>${G("starLine")}ستاره</div><div>${G("percent")}تخفیف ویژه</div></div>
+           <button data-go="router.push(superapplogin)">ورود و عضویت</button>
+         </div>
+       </div>`
+    : `<div class="stage"><div id="stageCard">${card({ vertical: true, hint: true })}</div></div>
+       <div class="sheet">
+         <div class="grab"></div>
+         <div class="bal">
+           <div><small>موجودی حامی کارت</small><b id="bal">${balanceHtml()}</b></div>
+           <button class="round hide" id="hideBal" aria-label="پنهان کردن موجودی">${G("eye")}</button>
+         </div>
+         <div class="tiles">
+           <div class="tile" data-go="router.push(hamicard/charge)">${G("plus")}<b>افزایش موجودی</b></div>
+           <div class="tile" id="copyCard">${G("copy")}<b>شماره کارت</b></div>
+         </div>
+
+         <div class="h2"><h2>امتیاز و ستاره</h2></div>
+         <div class="duo">
+           <div class="meter" data-go="router.push(mypoints)"><small>امتیازهای من</small><b>${fa(USER.points)}</b><div class="bar2"><i style="width:62%"></i></div><p>${fa(750)} امتیاز تا سطح نقره‌ای</p></div>
+           <div class="meter" data-go="router.push(mystar)"><small>ستاره‌های من</small><b>${fa(USER.stars)} ${G("star")}</b><div class="bar2"><i style="width:35%;background:var(--gold)"></i></div><p>هر ستاره یک شانس گردونه</p></div>
+         </div>
+
+         <div class="h2"><h2>کارت</h2></div>
+         <div class="rows">
+           <div class="row" data-go="router.push(transactions)"><span class="dot">${G("list")}</span><div class="t"><b>تراکنش‌ها</b><small>آخرین: افزایش ۵۰٬۰۰۰ تومان، دیروز</small></div><span class="end">${G("chevron-left")}</span></div>
+           <div class="row" data-go="router.push(changepassword)"><span class="dot">${G("key")}</span><div class="t"><b>رمز کارت</b><small>تغییر و دریافت مجدد رمز حامی کارت</small></div><span class="end">${G("chevron-left")}</span></div>
+           ${USER.shopWallets.map((w) => `<div class="row" data-go="wallet: ${w.label}"><span class="dot gold">${G("shop")}</span><div class="t"><b>${w.label}</b><small>موجودی اختصاصی همین مجموعه</small></div><span class="end"><b style="font-size:13px;color:var(--ink)">${fa(w.balance)}</b></span></div>`).join("")}
+         </div>
+
+         <div class="h2"><h2>ماموریت‌ها</h2></div>
+         <div class="rows">
+           ${MISSIONS.map((m) => `<div class="row" data-go="mission: ${m.key}"><span class="dot pink">${G(m.icon)}</span><div class="t"><b>${m.title}</b><small>${m.sub}</small></div><span class="pill">+${fa(m.reward)} ${G("star")}</span></div>`).join("")}
+         </div>
+
+         <div class="h2"><h2>تخفیفات ویژه</h2><a data-go="router.push(specialdiscount)">همه ${G("chevron-left")}</a></div>
+         <div class="coupons">
+           ${DISCOUNTS.map((d) => `<div class="coupon" data-go="discount: ${d.shop}"><div class="lg"><img src="${d.logo}" alt=""><b>٪${fa(d.pct)}</b></div><hr><strong>${d.shop}</strong><small>${G("clock")} ${fa(d.days)} روز مانده</small></div>`).join("")}
+         </div>
+       </div>`;
+
+  // card recedes as the sheet covers it (transform + opacity only)
+  const stageCard = document.getElementById("stageCard");
+  scroll.addEventListener("scroll", () => {
+    if (root.dataset.tab !== "club") return;
+    const p = Math.min(1, scroll.scrollTop / 420);
+    stageCard.style.transform = `scale(${1 - p * 0.08})`;
+    stageCard.style.opacity = String(1 - p * 0.55);
+  }, { passive: true });
+
+  const hide = document.getElementById("hideBal");
+  if (hide) hide.addEventListener("click", () => {
+    masked.on = !masked.on;
+    document.getElementById("bal").innerHTML = balanceHtml();
+    hide.innerHTML = G(masked.on ? "eyeOff" : "eye");
+  });
+  const copy = document.getElementById("copyCard");
+  if (copy) copy.addEventListener("click", () => R3.toast("شماره کارت کپی شد"));
+
+  R3.bindFlips(root);
+  R3.bindGo(root);
+  R3.bindTabs(root, () => (scroll.scrollTop = 0));
+</script>
+</body>
+</html>
