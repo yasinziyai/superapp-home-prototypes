@@ -13,9 +13,8 @@ editable sources; their HTML files only work in place, next to those folders.
 Same structure as the app today (user header, بامادر/باشگاه switch, apps,
 banner slider, services · club: Hami card, balance, quick actions, points and
 stars, shop wallets, missions, discounts); only the visual language changes.
-Open `round3/index.html` for all three side by side (member / guest, home /
-club), or the single-file builds `dist/F-stage.html`, `dist/G-paper.html`,
-`dist/H-wallet.html`.
+Open `round3/index.html` for both side by side (member / guest, home /
+club), or the single-file builds `dist/F-stage.html` and `dist/H-wallet.html`.
 
 What made the current screens read as AI-made: purple gradient hero with
 decorative rings and dot grid, glass on everything, one card recipe (white,
@@ -26,7 +25,6 @@ the 👋 greeting.
 | | Idea | Home | Club |
 |---|---|---|---|
 | F — Stage | dark and quiet, after the reference app | switch in the top bar, balance/points strip, app tiles, row list with round icons | vertical Hami card on a stage, sheet slides over it and the card recedes (scale + opacity) |
-| G — Paper | light, warm, editorial | Morabba greeting, ledger line for balance/points, wide lead app tile, numbered services, ink invite note | card tilted like it's on a desk, receipt-style balance, big Morabba numbers, checklist missions, ticket-stub coupons |
 | H — Wallet | the Hami card's own palette (navy, cyan, logo lime) | navy band with the card's petal pattern, mini card strip with balance | wallet stack: shop wallets peek out behind the Hami card |
 
 Shared code: `round3/src/kit.js` (mock member, glyphs, flippable Hami card in
