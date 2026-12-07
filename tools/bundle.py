@@ -22,6 +22,7 @@ PAGES = {
     "E-aurora-bento.html": ("full", "E", "E — Aurora Bento"),
     "F-stage.html": ("round3/f-stage.html", None, None),
     "H-wallet.html": ("round3/h-wallet.html", None, None),
+    "I-hybrid.html": ("round3/i-hybrid.html", None, None),
     "A-aurora.html": ("prototypes/a-aurora.html", None, None),
     "B-bento.html": ("prototypes/b-bento.html", None, None),
     "C-midnight.html": ("prototypes/c-midnight.html", None, None),
