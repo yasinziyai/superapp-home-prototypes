@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype J — Balance first</title>
+<link rel="stylesheet" href="../prototypes/src/base.css">
+<style>
+  /* J — Balance first: I after the voice feedback.
+     - balance + charge lead, and the band carrying them is shared by both
+       tabs, so the balance is visible everywhere
+     - no card art on home; in the club the card is one compact row that
+       opens the full card on demand
+     - bell takes the avatar's place in the top bar; avatar + greeting sit
+       together below it, no date
+     - no "apps" / "services" titles; tighter spacing overall */
+  :root {
+    --navy: #06134D; --navy2: #0C1E66; --cyan: #00CFFF; --sky: #DDF5FD; --lime: #8DC63F; --limeSoft: #EDF6DF;
+    --bg: #EEF2F7; --card: #FFFFFF; --soft: #F2F5F9; --line: #E4E9F0;
+    --ink: #0C1530; --ink2: #3D4866; --muted: #7A849C; --pink: #F0657D;
+  }
+  .phone { background: var(--bg); color: var(--ink); height: 844px; }
+  @media (max-width: 499px) { .phone { width: 100vw; height: 100dvh; } }
+  .scroll { height: 100%; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .g { width: 22px; height: 22px; flex: none; }
+
+  .pattern { position: absolute; inset: 0; overflow: hidden; opacity: .16; mix-blend-mode: screen; pointer-events: none; }
+  .pattern img { position: absolute; width: 820px; max-width: none; left: 50%; transform: translateX(-50%); }
+  .top .pattern img { top: -40px; }
+  .band .pattern img { top: -144px; }
+
+  /* top bar: bell · switch · menu */
+  .top { position: sticky; top: 0; z-index: 10; height: 100px; background: var(--navy); color: #fff; }
+  .top > *:not(.pattern) { position: relative; }
+  .statusbar { color: #fff; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 0; }
+  .round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.09); position: relative; }
+  .round .ping { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 2px var(--navy); }
+  .seg { position: relative; display: flex; width: 206px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.09); }
+  .seg .thumb { position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px); border-radius: 12px; background: #fff; transition: transform .26s cubic-bezier(.77,0,.175,1); }
+  .phone[data-tab="club"] .seg .thumb { transform: translateX(-100%); }
+  .seg button { position: relative; flex: 1; height: 36px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.7); transition: color .2s; }
+  .seg button.on { color: var(--navy); }
+
+  /* shared band: who + balance, same on both tabs */
+  .band { position: relative; background: var(--navy); color: #fff; padding: 4px 16px 16px; border-radius: 0 0 26px 26px; overflow: hidden; }
+  .band > *:not(.pattern) { position: relative; }
+  .who { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .me { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .av { width: 38px; height: 38px; border-radius: 50%; background: var(--cyan); color: var(--navy); display: grid; place-items: center; font-weight: 900; font-size: 16px; flex: none; }
+  .av img { width: 26px; }
+  .me b { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 2px; }
+  .me b .g { width: 14px; height: 14px; opacity: .55; }
+  .chip { height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(255,255,255,.09); display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--cyan); flex: none; cursor: pointer; }
+  .chip small { font-weight: 400; color: rgba(255,255,255,.6); font-size: 11px; }
+  .chip.login { background: var(--cyan); color: var(--navy); }
+  .chip .g { width: 16px; height: 16px; }
+
+  .money { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 18px; background: var(--navy2); border: 1px solid rgba(0,207,255,.16); }
+  .money .t { flex: 1; min-width: 0; }
+  .money small { font-size: 11px; color: rgba(255,255,255,.6); display: flex; align-items: center; gap: 6px; }
+  .money small button { color: rgba(255,255,255,.6); display: grid; }
+  .money small .g { width: 15px; height: 15px; }
+  .money b { display: block; font-size: 23px; font-weight: 900; letter-spacing: -.2px; margin-top: 1px; white-space: nowrap; }
+  .money b em { font-style: normal; font-weight: 400; font-size: 11.5px; color: rgba(255,255,255,.6); }
+  .act { height: 42px; padding: 0 14px; border-radius: 13px; background: var(--cyan); color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 5px; flex: none; }
+  .act .g { width: 18px; height: 18px; }
+  .act.ghost { width: 42px; padding: 0; justify-content: center; background: rgba(255,255,255,.09); color: #fff; }
+  .money.join b { font-size: 15px; font-weight: 800; }
+  .money.join .act { background: var(--lime); color: #17300A; }
+
+  /* ---------- home: no section titles ---------- */
+  .apps { display: flex; gap: 10px; padding: 14px 16px 0; overflow-x: auto; scrollbar-width: none; }
+  .apps::-webkit-scrollbar { display: none; }
+  .app { position: relative; flex: 1 0 104px; background: var(--card); border-radius: 20px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; }
+  .app img { width: 54px; height: 54px; border-radius: 17px; }
+  .app b { font-size: 13px; font-weight: 800; }
+  .app .badge { position: absolute; top: -7px; left: 8px; font-size: 10px; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--bg); }
+
+  .slider { margin-top: 14px; }
+  .slider .carousel-track { gap: 10px; padding: 0 16px; scroll-padding: 0 16px; }
+  .slider .carousel-track > div { width: 300px; aspect-ratio: 2 / 1; border-radius: 20px; overflow: hidden; cursor: pointer; transition: transform .35s cubic-bezier(.23,1,.32,1), opacity .35s; transform: scale(.94); opacity: .6; }
+  .slider .carousel-track > div.active { transform: none; opacity: 1; }
+  .slider img { width: 100%; height: 100%; object-fit: cover; }
+
+  .rows { margin: 14px 16px 0; border-radius: 22px; background: var(--card); padding: 2px 0; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .dot { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--cyan); color: var(--navy); }
+  .dot.lime { background: var(--lime); color: #17300A; }
+  .dot.pink { background: var(--pink); color: #fff; }
+  .dot.navy { background: var(--navy); color: var(--cyan); }
+  .dot.logo { background: #fff; border: 1px solid var(--line); overflow: hidden; }
+  .dot.logo img { width: 32px; height: 32px; object-fit: contain; }
+  .dot .g { width: 20px; height: 20px; }
+  .row .t { flex: 1; min-width: 0; }
+  .row b { display: block; font-size: 14px; font-weight: 700; }
+  .row small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .end { color: var(--muted); display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .row .end .g { width: 18px; height: 18px; }
+  .row .amount { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--limeSoft); color: #4E7A17; display: flex; align-items: center; gap: 3px; }
+  .pill .g { width: 12px; height: 12px; }
+
+  .invite { margin: 14px 16px 0; border-radius: 22px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; background: var(--limeSoft); cursor: pointer; }
+  .invite .t { flex: 1; }
+  .invite b { font-size: 14px; font-weight: 800; display: block; }
+  .invite small { font-size: 11.5px; color: #4E6236; display: block; margin-top: 2px; }
+  .invite .code { font: 800 13px/1 Yekan; letter-spacing: 1px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed #9EC46C; color: #3D6410; direction: ltr; }
+  .enamad { padding: 22px 0 36px; }
+
+  /* ---------- club ---------- */
+  .h2 { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 10px; }
+  .h2 h2 { font-size: 14px; font-weight: 800; }
+  .h2 a { font-size: 12px; font-weight: 700; color: var(--navy2); display: flex; align-items: center; gap: 2px; cursor: pointer; }
+  .h2 a .g { width: 14px; height: 14px; }
+
+  /* the card is one compact row; the full card opens on demand */
+  .cardrow { margin: 14px 16px 0; background: var(--card); border-radius: 20px; padding: 12px; display: flex; align-items: center; gap: 12px; }
+  .cthumb { width: 64px; height: 40px; border-radius: 7px; overflow: hidden; flex: none; box-shadow: 0 6px 12px -6px rgba(6,19,77,.5); cursor: pointer; }
+  .cthumb img { width: 100%; height: 100%; object-fit: cover; }
+  .cardrow .t { flex: 1; min-width: 0; }
+  .cardrow b { font-size: 13.5px; font-weight: 800; display: block; }
+  .cardrow span.num { font-size: 13px; color: var(--ink2); direction: ltr; display: block; text-align: right; letter-spacing: 1px; margin-top: 1px; }
+  .mini-btn { width: 38px; height: 38px; border-radius: 12px; background: var(--soft); color: var(--navy2); display: grid; place-items: center; flex: none; }
+  .mini-btn .g { width: 18px; height: 18px; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+  .meter { border-radius: 18px; padding: 12px 14px; background: var(--card); cursor: pointer; }
+  .meter small { font-size: 11px; color: var(--muted); }
+  .meter b { display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 900; margin-top: 2px; }
+  .meter b .g { width: 17px; height: 17px; color: #6FA12A; }
+  .meter .bar2 { height: 4px; border-radius: 2px; background: #E3E9F0; margin-top: 8px; overflow: hidden; }
+  .meter .bar2 i { display: block; height: 100%; border-radius: 2px; background: var(--navy2); }
+  .meter p { font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+  .club .rows { margin-top: 0; }
+
+  .coupons { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .coupons::-webkit-scrollbar { display: none; }
+  .coupon { flex: none; width: 150px; border-radius: 18px; background: var(--card); padding: 12px; position: relative; cursor: pointer; }
+  .coupon::before, .coupon::after { content: ""; position: absolute; top: 64px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); }
+  .coupon::before { right: -7px; } .coupon::after { left: -7px; }
+  .coupon .lg { display: flex; justify-content: space-between; align-items: flex-start; height: 52px; }
+  .coupon .lg img { width: 42px; height: 42px; border-radius: 12px; background: #fff; object-fit: contain; border: 1px solid var(--line); }
+  .coupon .lg b { font-size: 21px; font-weight: 900; color: var(--navy2); }
+  .coupon hr { border: 0; border-top: 1.5px dashed #D5DCE6; margin: 12px -12px 10px; }
+  .coupon strong { display: block; font-size: 13px; font-weight: 700; }
+  .coupon small { display: flex; gap: 4px; align-items: center; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .coupon small .g { width: 12px; height: 12px; }
+
+  .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px 0; }
+  .perks div { background: var(--card); border-radius: 16px; padding: 12px 6px; font-size: 11.5px; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .perks .g { color: var(--navy2); }
+  .wide { margin: 14px 16px 0; width: calc(100% - 32px); height: 50px; border-radius: 16px; background: var(--navy); color: #fff; font-weight: 800; font-size: 14px; }
+
+  /* full card overlay */
+  .overlay { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(6,19,77,.55); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .overlay .sheetcard { width: 340px; transform: translateY(12px) scale(.97); transition: transform .26s cubic-bezier(.23,1,.32,1); }
+  .overlay.open .sheetcard { transform: none; }
+  .overlay p { color: rgba(255,255,255,.8); font-size: 12px; display: flex; align-items: center; gap: 5px; }
+  .overlay p .g { width: 15px; height: 15px; }
+
+  [hidden] { display: none !important; }
+  [data-go], [data-flip] { -webkit-user-select: none; user-select: none; }
+  [data-go] { cursor: pointer; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+  [data-go]:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<div class="phone" id="root">
+  <div class="scroll" id="scroll">
+    <div class="top">
+      <div class="pattern"><img src="../vendor/images/hamicard/hamicard-front.webp" alt=""></div>
+      <div class="statusbar"><span>9:41</span><span class="dots"><b></b><i></i></span></div>
+      <div class="bar">
+        <button class="round" id="bell" data-go="notifications" aria-label="اعلان‌ها"></button>
+        <div class="seg" role="tablist">
+          <span class="thumb"></span>
+          <button data-tab="home" role="tab">بامادر</button>
+          <button data-tab="club" role="tab">باشگاه</button>
+        </div>
+        <button class="round" id="menu" data-go="MenuSheet" aria-label="منو"></button>
+      </div>
+    </div>
+
+    <header class="band" id="band">
+      <div class="pattern"><img src="../vendor/images/hamicard/hamicard-front.webp" alt=""></div>
+    </header>
+    <section data-panel="home" id="home"></section>
+    <section data-panel="club" id="club" class="club" hidden></section>
+  </div>
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+</div>
+
+<script src="../prototypes/src/data.js"></script>
+<script src="../prototypes/src/common.js"></script>
+<script src="../full/src/glyphs.js"></script>
+<script src="src/kit.js"></script>
+<script>
+  const { G, fa, faDigits, GUEST, USER, DISCOUNTS, MISSIONS, ART, card, P } = R3;
+  const root = document.getElementById("root");
+  const scroll = document.getElementById("scroll");
+  if (R3.params.has("shot")) document.body.classList.add("shot");
+  const act = (it) => `${it.action.type === "web" ? "WebView → " : "router.push → "}${it.action.address}`;
+  document.getElementById("bell").innerHTML = G("bell") + (GUEST ? "" : '<span class="ping"></span>');
+  document.getElementById("menu").innerHTML = G("menu");
+
+  // ---------- shared band: who + balance ----------
+  const masked = { on: false };
+  const balanceHtml = () => masked.on ? "••••••" : `${fa(USER.balance)} <em>تومان</em>`;
+
+  document.getElementById("band").insertAdjacentHTML("beforeend", GUEST
+    ? `<div class="who">
+         <div class="me"><span class="av"><img src="${ART.logo3d}" alt=""></span><b>به بامادر خوش اومدی</b></div>
+         <button class="chip login" data-go="router.push(superapplogin)">ورود ${G("login")}</button>
+       </div>
+       <div class="money join">
+         <div class="t"><b>عضو باشگاه مشتریان شو</b><small>امتیاز، ستاره و تخفیف از همه‌ی مجموعه‌های مادر</small></div>
+         <button class="act" data-go="router.push(superapplogin)">عضویت</button>
+       </div>`
+    : `<div class="who">
+         <div class="me" data-go="router.push(userinfopage)"><span class="av">${USER.initial}</span><b>سلام ${USER.first} ${G("chevron-left")}</b></div>
+         <span class="chip" data-go="router.push(mypoints)">${fa(USER.points)} <small>امتیاز</small></span>
+       </div>
+       <div class="money">
+         <div class="t">
+           <small>موجودی حامی کارت <button id="hideBal" aria-label="پنهان کردن موجودی">${G("eye")}</button></small>
+           <b id="bal">${balanceHtml()}</b>
+         </div>
+         <button class="act ghost" data-go="router.push(transactions)" aria-label="تراکنش‌ها">${G("list")}</button>
+         <button class="act" data-go="router.push(hamicard/charge)">${G("plus")} افزایش موجودی</button>
+       </div>`);
+
+  const hide = document.getElementById("hideBal");
+  if (hide) hide.addEventListener("click", (e) => {
+    e.stopPropagation();
+    masked.on = !masked.on;
+    document.getElementById("bal").innerHTML = balanceHtml();
+    hide.innerHTML = G(masked.on ? "eyeOff" : "eye");
+  });
+
+  // ---------- home ----------
+  const svc = R3.services();
+  const tone = { gharz: "lime", support: "navy" };
+  document.getElementById("home").innerHTML = `
+    <div class="apps">
+      ${R3.apps().map((it) => `<div class="app" data-go="${act(it)}">${it.badge ? `<span class="badge" style="background:${it.badge.bgColor}">${it.badge.name}</span>` : ""}${P.img(P.appIcon(it), it)}<b>${it.name}</b></div>`).join("")}
+    </div>
+    <div class="slider"><div class="carousel-track" id="track">${R3.banners().map((it) => `<div data-go="${it.action.address}">${P.img(P.apiImage(it), it)}</div>`).join("")}</div></div>
+    <div class="rows">
+      ${svc.items.map((it) => {
+        const m = P.meta(it);
+        return `<div class="row" data-go="${act(it)}">
+          <span class="dot ${tone[m.concept] || ""}">${G(m.concept || "sparkle")}</span>
+          <div class="t"><b>${it.name}</b><small>${m.sub || ""}</small></div>
+          <span class="end">${G("chevron-left")}</span>
+        </div>`;
+      }).join("")}
+    </div>
+    ${GUEST ? "" : `<div class="invite" id="invite"><div class="t"><b>دوستت رو دعوت کن، ۵ ستاره بگیر</b><small>کد رو بفرست، وقتی عضو شد ستاره‌ها مال توئه</small></div><span class="code">${USER.code}</span></div>`}
+    <div class="enamad"><img src="https://trustseal.enamad.ir/logo.aspx?id=521883&Code=ZuAwbEpNRfe7n91oE8A2rJJNCS4ZSen9" alt="" onerror="this.style.visibility='hidden'"></div>`;
+  R3.slider(document.getElementById("track"));
+  const inv = document.getElementById("invite");
+  if (inv) inv.addEventListener("click", () => R3.toast("کد معرف کپی شد"));
+
+  // ---------- club ----------
+  const last4 = faDigits(USER.card.slice(-4));
+  const first4 = faDigits(USER.card.slice(0, 4));
+  document.getElementById("club").innerHTML = GUEST
+    ? `<div class="cardrow">
+         <span class="cthumb"><img src="${ART.front}" alt=""></span>
+         <div class="t"><b>حامی کارت مادر</b><span class="num" style="direction:rtl;letter-spacing:0;font-size:12px;color:var(--muted)">کارت عضویت باشگاه مشتریان</span></div>
+       </div>
+       <div class="perks"><div>${G("club")}امتیاز خرید</div><div>${G("starLine")}ستاره</div><div>${G("percent")}تخفیف ویژه</div></div>
+       <div style="height:40px"></div>`
+    : `<div class="cardrow">
+         <span class="cthumb" id="openCard" role="button" aria-label="نمایش حامی کارت"><img src="${ART.front}" alt=""></span>
+         <div class="t"><b>حامی کارت</b><span class="num">${first4} •••• •••• ${last4}</span></div>
+         <button class="mini-btn" id="copyCard" aria-label="کپی شماره کارت">${G("copy")}</button>
+         <button class="mini-btn" id="openCard2" aria-label="نمایش کارت">${G("eye")}</button>
+       </div>
+
+       <div class="h2"><h2>امتیاز و ستاره</h2></div>
+       <div class="duo">
+         <div class="meter" data-go="router.push(mypoints)"><small>امتیازهای من</small><b>${fa(USER.points)}</b><div class="bar2"><i style="width:62%"></i></div><p>${fa(750)} امتیاز تا سطح نقره‌ای</p></div>
+         <div class="meter" data-go="router.push(mystar)"><small>ستاره‌های من</small><b>${fa(USER.stars)} ${G("star")}</b><div class="bar2"><i style="width:35%;background:var(--lime)"></i></div><p>هر ستاره یک شانس گردونه</p></div>
+       </div>
+
+       <div class="h2"><h2>کارت و کیف‌پول‌ها</h2></div>
+       <div class="rows">
+         <div class="row" data-go="router.push(transactions)"><span class="dot">${G("list")}</span><div class="t"><b>تراکنش‌ها</b><small>آخرین: افزایش ۵۰٬۰۰۰ تومان، دیروز</small></div><span class="end">${G("chevron-left")}</span></div>
+         <div class="row" data-go="router.push(changepassword)"><span class="dot">${G("key")}</span><div class="t"><b>رمز کارت</b><small>تغییر و دریافت مجدد رمز حامی کارت</small></div><span class="end">${G("chevron-left")}</span></div>
+         ${USER.shopWallets.map((w) => `<div class="row" data-go="wallet: ${w.label}"><span class="dot logo"><img src="${w.logo}" alt=""></span><div class="t"><b>${w.label}</b><small>موجودی اختصاصی همین مجموعه</small></div><span class="end"><span class="amount">${fa(w.balance)}</span> تومان</span></div>`).join("")}
+       </div>
+
+       <div class="h2"><h2>ماموریت‌ها</h2></div>
+       <div class="rows">
+         ${MISSIONS.map((m) => `<div class="row" data-go="mission: ${m.key}"><span class="dot pink">${G(m.icon)}</span><div class="t"><b>${m.title}</b><small>${m.sub}</small></div><span class="pill">+${fa(m.reward)} ${G("star")}</span></div>`).join("")}
+       </div>
+
+       <div class="h2"><h2>تخفیفات ویژه</h2><a data-go="router.push(specialdiscount)">همه ${G("chevron-left")}</a></div>
+       <div class="coupons">
+         ${DISCOUNTS.map((d) => `<div class="coupon" data-go="discount: ${d.shop}"><div class="lg"><img src="${d.logo}" alt=""><b>٪${fa(d.pct)}</b></div><hr><strong>${d.shop}</strong><small>${G("clock")} ${fa(d.days)} روز مانده</small></div>`).join("")}
+       </div>
+       <div style="height:40px"></div>`;
+
+  // full card on demand
+  const overlay = document.getElementById("overlay");
+  const openCard = () => {
+    overlay.innerHTML = `<div class="sheetcard">${card({ id: "full" })}</div><p>${G("rotate")} برای چرخاندن لمس کن · بیرون رو بزن تا بسته شه</p>`;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+  };
+  overlay.addEventListener("click", (e) => {
+    if (e.target.closest("[data-flip]")) return;
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+  });
+  ["openCard", "openCard2"].forEach((id) => document.getElementById(id)?.addEventListener("click", openCard));
+  document.getElementById("copyCard")?.addEventListener("click", () => R3.toast("شماره کارت کپی شد"));
+  if (R3.params.has("card")) openCard();
+
+  R3.bindFlips(root);
+  R3.bindGo(root);
+  R3.bindTabs(root, () => (scroll.scrollTop = 0));
+</script>
+</body>
+</html>
